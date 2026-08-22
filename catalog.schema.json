@@ -107,7 +107,7 @@
         "compatibility": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["blokeBot", "pluginApi", "lua"],
+          "required": ["blokeBot", "pluginApi", "lua", "targets"],
           "properties": {
             "blokeBot": {
               "type": "string",
@@ -121,6 +121,21 @@
             },
             "lua": {
               "const": "5.4"
+            },
+            "targets": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "any",
+                  "linux-x64",
+                  "linux-arm64",
+                  "osx-arm64",
+                  "win-x64",
+                  "win-arm64"
+                ]
+              }
             }
           }
         }

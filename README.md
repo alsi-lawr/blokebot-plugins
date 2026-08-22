@@ -11,10 +11,10 @@ The catalogue is in [`catalog.json`](catalog.json). Its format is defined by
 - Each release uses a declared version and one mutable Git tag.
 - The catalogue does not accept or store commit SHA references.
 - Plugin source repositories and catalogue media must use HTTPS.
-- A plugin package can contain its manifest, Lua source and modules, and declared browser or media
-  assets.
-- A plugin package cannot contain native binaries, .NET assemblies, LuaRocks dependencies, unsafe
-  links, undeclared files, or paths outside its package directory.
+- A reviewed plugin package can contain any declared payload type, including native, .NET and
+  WebAssembly files. Lua remains the only BlokeBot-managed plugin entry point.
+- Each catalogue entry declares its supported release targets. A package cannot contain unsafe
+  links, undeclared files, path or case collisions, or paths outside its package directory.
 - BlokeBot validates compatibility and package contents before it activates a plugin.
 - Plugins are fully trusted. They run with the BlokeBot account's file, process, and network access.
 
