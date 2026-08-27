@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Queue bridge example</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Contained page</p>
+      <h1>Queue bridge example</h1>
+      <p>
+        This asset stays inside the plugin page boundary and sends one typed review action through
+        the host bridge.
+      </p>
+      <form id="review-form">
+        <label for="link-id">Link ID</label>
+        <input id="link-id" name="link-id" inputmode="numeric" required />
+        <label for="decision">Decision</label>
+        <select id="decision" name="decision">
+          <option value="approved">Approve</option>
+          <option value="rejected">Reject</option>
+        </select>
+        <button type="submit" disabled>Save review</button>
+      </form>
+      <p id="bridge-status" role="status">Waiting for the host bridge.</p>
+    </main>
+  </body>
+</html>

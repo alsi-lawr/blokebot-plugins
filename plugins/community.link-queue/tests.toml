@@ -1,0 +1,127 @@
+name = "community-link-queue"
+
+[[scenarios]]
+name = "install-migration"
+workerMode = "staging"
+invocationKind = "migration"
+module = "queue"
+operation = "migrate"
+expectation = "returned"
+expectedHostCalls = ["storage.execute", "storage.execute"]
+
+[[scenarios]]
+name = "collection-command"
+workerMode = "admitted"
+invocationKind = "command"
+module = "main"
+operation = "submit_link"
+expectation = "returned"
+input = { route = "link", arguments = ["https://example.invalid/submitted"] }
+expectedHostCalls = ["responses.chat"]
+
+[[scenarios]]
+name = "typed-host-event"
+workerMode = "admitted"
+invocationKind = "event"
+module = "main"
+operation = "on_hosted_channels_changed"
+expectation = "returned"
+expectedHostCalls = ["diagnostics.log"]
+
+[[scenarios]]
+name = "typed-twitch-event"
+workerMode = "admitted"
+invocationKind = "event"
+module = "main"
+operation = "on_stream_online"
+expectation = "returned"
+expectedHostCalls = ["diagnostics.log"]
+
+[[scenarios]]
+name = "scheduled-publish"
+workerMode = "admitted"
+invocationKind = "schedule"
+module = "queue"
+operation = "publish_next"
+expectation = "returned"
+expectedHostCalls = ["context.current", "storage.execute", "storage.execute", "storage.query"]
+
+[[scenarios]]
+name = "typed-review-action"
+workerMode = "admitted"
+invocationKind = "hostAction"
+module = "queue"
+operation = "review_link"
+expectation = "returned"
+input = { link_id = 1, decision = "approved" }
+expectedHostCalls = ["context.current", "storage.execute", "storage.execute", "storage.execute"]
+
+[[scenarios]]
+name = "recurring-schedule-action"
+workerMode = "admitted"
+invocationKind = "hostAction"
+module = "queue"
+operation = "configure_schedule"
+expectation = "returned"
+expectedHostCalls = ["context.current", "settings.feature", "storage.execute", "storage.execute", "storage.query", "schedules.recurring", "storage.execute"]
+
+[[scenarios]]
+name = "bounded-http"
+workerMode = "admitted"
+invocationKind = "hostAction"
+module = "queue"
+operation = "http_probe"
+expectation = "returned"
+expectedHostCalls = ["settings.installation", "http.send"]
+
+[[scenarios]]
+name = "private-storage"
+workerMode = "admitted"
+invocationKind = "storage"
+module = "queue"
+operation = "storage_probe"
+expectation = "returned"
+expectedHostCalls = ["context.current", "storage.execute", "storage.execute", "storage.query"]
+
+[[scenarios]]
+name = "generated-queue-page"
+workerMode = "admitted"
+invocationKind = "page"
+module = "pages"
+operation = "render_queue"
+expectation = "returned"
+expectedHostCalls = ["context.current", "storage.execute", "storage.query"]
+
+[[scenarios]]
+name = "generated-publishing-page"
+workerMode = "admitted"
+invocationKind = "page"
+module = "pages"
+operation = "render_publishing"
+expectation = "returned"
+
+[[scenarios]]
+name = "automatic-flow-action"
+workerMode = "admitted"
+invocationKind = "automation"
+module = "queue"
+operation = "store_submission"
+expectation = "returned"
+input = { inputs = { url = "https://example.invalid/automation" }, configuration = {} }
+expectedHostCalls = ["context.current", "settings.installation", "http.send", "storage.execute", "storage.execute", "storage.execute"]
+
+[[scenarios]]
+name = "update-failure-fence"
+workerMode = "staging"
+invocationKind = "migration"
+module = "queue"
+operation = "fail_update_probe"
+expectation = "migrationFailed"
+
+[[scenarios]]
+name = "isolated-worker-fault"
+workerMode = "admitted"
+invocationKind = "command"
+module = "queue"
+operation = "fault_probe"
+expectation = "workerExited"

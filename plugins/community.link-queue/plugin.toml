@@ -1,0 +1,321 @@
+manifestVersion = 1
+id = "community.link-queue"
+name = "Community link queue"
+description = "Reference plugin demonstrating the BlokeBot v1 plugin contracts with a link queue."
+entryModule = "main"
+payloads = []
+
+[marketplace]
+author = "BlokeBot"
+tags = ["example", "reference", "lua"]
+mediaUrls = []
+
+[release]
+declaredVersion = "0.1.0"
+tag = "community-link-queue-v0.1.0"
+
+[compatibility]
+minimumApiVersion = 1
+maximumApiVersion = 1
+minimumBlokeBotVersion = "0.13.0"
+maximumBlokeBotVersionExclusive = "0.14.0"
+luaVersion = "lua54"
+supportedTargets = ["linux-x64", "linux-arm64", "osx-arm64", "win-x64", "win-arm64"]
+
+[[luaModules]]
+id = "main"
+path = "lua/main.lua"
+
+[[luaModules]]
+id = "queue"
+path = "lua/queue.lua"
+
+[[luaModules]]
+id = "pages"
+path = "lua/pages.lua"
+
+[[assets]]
+id = "queue-document"
+path = "web/index.html"
+kind = "browser"
+mediaType = "text/html"
+purpose = "Provides the contained queue bridge example."
+runtimeIdentifiers = ["linux-x64", "linux-arm64", "osx-arm64", "win-x64", "win-arm64"]
+maximumBytes = 65536
+
+[[assets]]
+id = "queue-script"
+path = "web/app.js"
+kind = "browser"
+mediaType = "application/javascript"
+purpose = "Runs the contained queue bridge example."
+runtimeIdentifiers = ["linux-x64", "linux-arm64", "osx-arm64", "win-x64", "win-arm64"]
+maximumBytes = 65536
+
+[[assets]]
+id = "queue-styles"
+path = "web/styles.css"
+kind = "browser"
+mediaType = "text/css"
+purpose = "Styles the contained queue bridge example."
+runtimeIdentifiers = ["linux-x64", "linux-arm64", "osx-arm64", "win-x64", "win-arm64"]
+maximumBytes = 65536
+
+[[settings]]
+id = "metadata-endpoint"
+name = "Metadata endpoint"
+description = "Optional HTTPS endpoint used to demonstrate bounded link enrichment."
+scope = "installation"
+required = false
+
+[settings.schema]
+maximumLength = 2048
+kind = "text"
+
+[[settings]]
+id = "metadata-token"
+name = "Metadata token"
+description = "Optional protected token for the metadata endpoint."
+scope = "installation"
+required = false
+
+[settings.schema]
+maximumLength = 512
+kind = "secret"
+
+[[settings]]
+id = "publish-interval"
+name = "Publish interval"
+description = "Time between approved links sent to chat."
+scope = "channel"
+required = true
+
+[settings.schema]
+minimumSeconds = 60
+maximumSeconds = 86400
+kind = "duration"
+
+[[features]]
+id = "collection"
+name = "Link collection"
+description = "Accepts HTTPS links from the link command and provides queue review pages."
+settings = ["metadata-endpoint", "metadata-token"]
+automationTemplates = ["queue-submission"]
+
+[features.twitch]
+scopes = []
+eventSubTypes = []
+
+[features.dispatch]
+schedules = []
+
+[[features.dispatch.commands]]
+route = "link"
+module = "main"
+operation = "submit_link"
+
+[features.dispatch.commands.requirements]
+twitchReady = false
+
+[[features.dispatch.events]]
+id = "hosted-channels-changed"
+module = "main"
+operation = "on_hosted_channels_changed"
+
+[features.dispatch.events.source]
+kind = "hostedChannelsChanged"
+type = "blokeBot"
+
+[features.dispatch.events.requirements]
+twitchReady = false
+
+[[features.dispatch.actions]]
+id = "review-link"
+module = "queue"
+operation = "review_link"
+
+[features.dispatch.actions.requirements]
+twitchReady = false
+
+[[features.dispatch.actions]]
+id = "probe-enrichment"
+module = "queue"
+operation = "http_probe"
+
+[features.dispatch.actions.requirements]
+twitchReady = false
+
+[[features]]
+id = "publishing"
+name = "Scheduled publishing"
+description = "Sends approved links to chat in queue order on a recurring schedule."
+settings = ["publish-interval"]
+automationTemplates = []
+
+[features.twitch]
+scopes = []
+eventSubTypes = ["stream.online"]
+
+[features.dispatch]
+commands = []
+
+[[features.dispatch.events]]
+id = "stream-online"
+module = "main"
+operation = "on_stream_online"
+
+[features.dispatch.events.source]
+kind = "streamOnline"
+type = "twitch"
+
+[features.dispatch.events.requirements]
+twitchReady = true
+
+[[features.dispatch.schedules]]
+id = "publish-approved"
+module = "queue"
+operation = "publish_next"
+
+[features.dispatch.schedules.requirements]
+twitchReady = true
+
+[[features.dispatch.actions]]
+id = "configure-schedule"
+module = "queue"
+operation = "configure_schedule"
+
+[features.dispatch.actions.requirements]
+twitchReady = true
+
+[[features.dispatch.actions]]
+id = "publish-now"
+module = "queue"
+operation = "publish_next"
+
+[features.dispatch.actions.requirements]
+twitchReady = true
+
+[[hostModules]]
+id = "context"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "settings"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "diagnostics"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "responses"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "chat"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "schedules"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "storage"
+minimumVersion = 1
+maximumVersion = 1
+
+[[hostModules]]
+id = "http"
+minimumVersion = 1
+maximumVersion = 1
+
+[[migrations]]
+id = "queue-v1"
+fromVersion = "0.0.0"
+toVersion = "0.1.0"
+module = "queue"
+entryPoint = "migrate"
+
+[[automationDefinitions]]
+id = "link-submitted"
+featureId = "collection"
+kind = "source"
+name = "Link submitted"
+description = "Provides a structurally valid HTTPS link submitted through the link command."
+module = "main"
+entryPoint = "automation_source"
+inputs = []
+
+[[automationDefinitions.outputs]]
+id = "url"
+name = "URL"
+valueKind = "string"
+required = true
+
+[[automationDefinitions]]
+id = "store-submission"
+featureId = "collection"
+kind = "action"
+name = "Store link submission"
+description = "Stores one submitted HTTPS link in the plugin private database."
+module = "queue"
+entryPoint = "store_submission"
+outputs = []
+
+[[automationDefinitions.inputs]]
+id = "url"
+name = "URL"
+valueKind = "string"
+required = true
+
+[[automationTemplates]]
+id = "queue-submission"
+featureId = "collection"
+name = "Queue submitted links"
+
+[[automationTemplates.nodes]]
+id = "submitted"
+definitionId = "link-submitted"
+configuration = { kind = "map", properties = [] }
+
+[[automationTemplates.nodes]]
+id = "store"
+definitionId = "store-submission"
+configuration = { kind = "map", properties = [] }
+
+[[automationTemplates.edges]]
+fromNode = "submitted"
+fromOutput = "url"
+toNode = "store"
+toInput = "url"
+
+[[generatedPages]]
+id = "queue-management"
+featureId = "collection"
+route = "queue-management"
+title = "Queue management"
+module = "pages"
+renderEntryPoint = "render_queue"
+
+[[generatedPages]]
+id = "publishing-management"
+featureId = "publishing"
+route = "publishing-management"
+title = "Scheduled publishing"
+module = "pages"
+renderEntryPoint = "render_publishing"
+
+[[embeddedPages]]
+id = "queue-bridge"
+featureId = "collection"
+route = "queue-bridge"
+title = "Queue bridge example"
+documentAsset = "queue-document"
+assets = ["queue-document", "queue-script", "queue-styles"]
+messageOrigins = []
