@@ -1,3 +1,5 @@
+local blokebot = require("blokebot")
+
 local function empty_map()
   return {}
 end
@@ -11,13 +13,11 @@ local function text(value, fallback)
 end
 
 local function pending_rows()
-  local context = blokebot.host.call("context", "current")
+  local context = blokebot.context.current()
   if type(context) ~= "table" or type(context.hostId) ~= "number" then
     error("current host context is unavailable")
   end
-  blokebot.host.call(
-    "storage",
-    "execute",
+  blokebot.storage.execute(
     [[CREATE TABLE IF NOT EXISTS community_links (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       host_id INTEGER NOT NULL,
@@ -30,9 +30,7 @@ local function pending_rows()
     )]],
     empty_map()
   )
-  return blokebot.host.call(
-    "storage",
-    "query",
+  return blokebot.storage.query(
     "SELECT id, url, submitted_at FROM community_links WHERE host_id = $host_id AND status = 'pending' ORDER BY id LIMIT 50",
     { host_id = context.hostId }
   )
@@ -107,7 +105,8 @@ local function queue_sections(rows)
   return sections
 end
 
-return {
+---@type CommunityLinkQueuePagesHandlers
+local handlers = {
   render_queue = function()
     return {
       version = 1,
@@ -143,3 +142,5 @@ return {
     }
   end,
 }
+
+return handlers

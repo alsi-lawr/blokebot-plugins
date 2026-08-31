@@ -1,3 +1,5 @@
+local blokebot = require("blokebot")
+
 local links_schema = [[
 CREATE TABLE IF NOT EXISTS community_links (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,12 +25,12 @@ local function empty_map()
 end
 
 local function ensure_schema()
-  blokebot.host.call("storage", "execute", links_schema, empty_map())
-  blokebot.host.call("storage", "execute", schedule_schema, empty_map())
+  blokebot.storage.execute(links_schema, empty_map())
+  blokebot.storage.execute(schedule_schema, empty_map())
 end
 
 local function host_id()
-  local context = blokebot.host.call("context", "current")
+  local context = blokebot.context.current()
   if type(context) ~= "table" or type(context.hostId) ~= "number" then
     error("current host context is unavailable")
   end
@@ -59,9 +61,7 @@ end
 local queue
 
 local function first_approved_link(host)
-  local rows = blokebot.host.call(
-    "storage",
-    "query",
+  local rows = blokebot.storage.query(
     "SELECT id, url FROM community_links WHERE host_id = $host_id AND status = 'approved' ORDER BY id LIMIT 1",
     { host_id = host }
   )
@@ -79,7 +79,7 @@ end
 
 
 local function enrichment_status(url)
-  local loaded, settings = pcall(blokebot.host.call, "settings", "installation")
+  local loaded, settings = pcall(blokebot.settings.installation)
   if not loaded or type(settings) ~= "table" then
     return "settings-unavailable"
   end
@@ -95,7 +95,7 @@ local function enrichment_status(url)
     headers.authorization = "Bearer " .. token
   end
 
-  local completed, outcome = pcall(blokebot.host.call, "http", "send", {
+  local completed, outcome = pcall(blokebot.http.send, {
     method = "POST",
     url = endpoint,
     headers = headers,
@@ -112,6 +112,7 @@ local function enrichment_status(url)
 end
 
 
+---@type CommunityLinkQueueQueueHandlers
 queue = {
   is_https_url = function(url)
     return type(url) == "string" and #url <= 2048 and url:match("^https://[^%s]+$") ~= nil
@@ -131,9 +132,7 @@ queue = {
     local host = host_id()
     local enrichment = enrichment_status(url)
     ensure_schema()
-    blokebot.host.call(
-      "storage",
-      "execute",
+    blokebot.storage.execute(
       "INSERT INTO community_links(host_id, url, enrichment_status) VALUES ($host_id, $url, $enrichment_status)",
       { host_id = host, url = url, enrichment_status = enrichment }
     )
@@ -149,9 +148,7 @@ queue = {
 
     local host = host_id()
     ensure_schema()
-    local changed = blokebot.host.call(
-      "storage",
-      "execute",
+    local changed = blokebot.storage.execute(
       "UPDATE community_links SET status = $status, reviewed_at = CURRENT_TIMESTAMP WHERE host_id = $host_id AND id = $id AND status = 'pending'",
       { host_id = host, id = link_id, status = decision }
     )
@@ -166,10 +163,8 @@ queue = {
       return { published = false }
     end
 
-    blokebot.host.call("chat", "send", link.url)
-    blokebot.host.call(
-      "storage",
-      "execute",
+    blokebot.chat.send(link.url)
+    blokebot.storage.execute(
       "UPDATE community_links SET status = 'published', published_at = CURRENT_TIMESTAMP WHERE host_id = $host_id AND id = $id AND status = 'approved'",
       { host_id = host, id = link.id }
     )
@@ -178,16 +173,14 @@ queue = {
 
   configure_schedule = function(input)
     local host = host_id()
-    local feature_settings = blokebot.host.call("settings", "feature")
+    local feature_settings = blokebot.settings.feature()
     local seconds = tonumber(feature_settings["publish-interval"])
     if seconds == nil or seconds < 60 or seconds > 86400 or seconds % 1 ~= 0 then
       return { configured = false }
     end
 
     ensure_schema()
-    local existing = blokebot.host.call(
-      "storage",
-      "query",
+    local existing = blokebot.storage.query(
       "SELECT schedule_id FROM publishing_schedule WHERE host_id = $host_id AND slot = 'primary'",
       { host_id = host }
     )
@@ -196,21 +189,17 @@ queue = {
       and type(existing[1]) == "table"
       and type(existing[1].schedule_id) == "string"
     then
-      pcall(blokebot.host.call, "schedules", "cancel", existing[1].schedule_id)
+      pcall(blokebot.schedules.cancel, existing[1].schedule_id)
     end
 
     local due_at = os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() + seconds)
-    local schedule_id = blokebot.host.call(
-      "schedules",
-      "recurring",
+    local schedule_id = blokebot.schedules.recurring(
       "publish-approved",
       due_at,
       seconds,
       empty_map()
     )
-    blokebot.host.call(
-      "storage",
-      "execute",
+    blokebot.storage.execute(
       "INSERT OR REPLACE INTO publishing_schedule(host_id, slot, schedule_id) VALUES ($host_id, 'primary', $schedule_id)",
       { host_id = host, schedule_id = schedule_id }
     )
@@ -224,9 +213,7 @@ queue = {
   storage_probe = function()
     local host = host_id()
     ensure_schema()
-    return blokebot.host.call(
-      "storage",
-      "query",
+    return blokebot.storage.query(
       "SELECT COUNT(*) AS count FROM community_links WHERE host_id = $host_id",
       { host_id = host }
     )

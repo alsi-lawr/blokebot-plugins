@@ -17,9 +17,13 @@ The package demonstrates:
 Run the author tooling from the BlokeBot 0.13 source tree:
 
 ```console
+blokebot-plugin generate plugins/community.link-queue
 blokebot-plugin validate plugins/community.link-queue
 blokebot-plugin test plugins/community.link-queue
 ```
+
+Each Lua module imports the generated v1 facade with `local blokebot = require("blokebot")`.
+`.luarc.json` loads the generated SDK and plugin-specific settings, automation, and handler types.
 
 The BlokeBot source tree also provides a deliberately invoked lifecycle composition smoke. Build
 its Release PluginHarness and Core.Tests outputs first, then pass this exact package directory:

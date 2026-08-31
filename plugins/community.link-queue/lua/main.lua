@@ -1,3 +1,4 @@
+local blokebot = require("blokebot")
 local queue = require("queue")
 
 local function command_url(input)
@@ -24,30 +25,31 @@ local function submission_emission(url)
   }
 end
 
-return {
+---@type CommunityLinkQueueMainHandlers
+local handlers = {
   setup = function()
-    blokebot.host.call("diagnostics", "log", "information", "community link queue ready")
+    blokebot.diagnostics.log("information", "community link queue ready")
     return "ready"
   end,
 
   submit_link = function(input)
     local url = command_url(input)
     if not queue.is_https_url(url) then
-      blokebot.host.call("responses", "chat", "Use !link followed by an HTTPS URL.")
+      blokebot.responses.chat("Use !link followed by an HTTPS URL.")
       return { accepted = false }
     end
 
-    blokebot.host.call("responses", "chat", "Link submitted for review.")
+    blokebot.responses.chat("Link submitted for review.")
     return submission_emission(url)
   end,
 
   on_hosted_channels_changed = function()
-    blokebot.host.call("diagnostics", "log", "information", "hosted channels changed")
+    blokebot.diagnostics.log("information", "hosted channels changed")
     return "observed"
   end,
 
   on_stream_online = function()
-    blokebot.host.call("diagnostics", "log", "information", "stream online")
+    blokebot.diagnostics.log("information", "stream online")
     return "observed"
   end,
 
@@ -55,3 +57,5 @@ return {
     return input or {}
   end,
 }
+
+return handlers
