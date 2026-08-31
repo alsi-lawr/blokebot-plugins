@@ -70,7 +70,7 @@ local function first_approved_link(host)
   end
 
   local row = rows[1]
-  if type(row.id) ~= "number" or not queue.is_https_url(row.url) then
+  if type(row.id) ~= "number" or type(row.url) ~= "string" or not queue.is_https_url(row.url) then
     return nil
   end
 
@@ -85,7 +85,7 @@ local function enrichment_status(url)
   end
 
   local endpoint = settings["metadata-endpoint"]
-  if not queue.is_https_url(endpoint) then
+  if type(endpoint) ~= "string" or not queue.is_https_url(endpoint) then
     return "not-configured"
   end
 
@@ -112,7 +112,9 @@ local function enrichment_status(url)
 end
 
 
----@type CommunityLinkQueueQueueHandlers
+---@class CommunityLinkQueueModule: CommunityLinkQueueQueueHandlers
+---@field is_https_url fun(url: any): boolean
+---@type CommunityLinkQueueModule
 queue = {
   is_https_url = function(url)
     return type(url) == "string" and #url <= 2048 and url:match("^https://[^%s]+$") ~= nil
@@ -162,13 +164,17 @@ queue = {
     if link == nil then
       return { published = false }
     end
+    local url = link.url
+    if type(url) ~= "string" then
+      return { published = false }
+    end
 
-    blokebot.chat.send(link.url)
+    blokebot.chat.send(url)
     blokebot.storage.execute(
       "UPDATE community_links SET status = 'published', published_at = CURRENT_TIMESTAMP WHERE host_id = $host_id AND id = $id AND status = 'approved'",
       { host_id = host, id = link.id }
     )
-    return { published = true, url = link.url }
+    return { published = true, url = url }
   end,
 
   configure_schedule = function(input)
@@ -192,7 +198,7 @@ queue = {
       pcall(blokebot.schedules.cancel, existing[1].schedule_id)
     end
 
-    local due_at = os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() + seconds)
+    local due_at = tostring(os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() + seconds))
     local schedule_id = blokebot.schedules.recurring(
       "publish-approved",
       due_at,

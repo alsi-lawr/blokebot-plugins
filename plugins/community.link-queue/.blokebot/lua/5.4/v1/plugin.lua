@@ -34,14 +34,9 @@
 
 ---@class CommunityLinkQueueStoreSubmissionOutput
 
----@class CommunityLinkQueueHostedChannelsChangedEventInput: table<string, BlokeBotValue>
----@field event_id string
----@field source string
+---@class CommunityLinkQueueHostedChannelsChangedEventInput: BlokeBotEventInput
 
----@class CommunityLinkQueueStreamOnlineEventInput: table<string, BlokeBotValue>
----@field event_id string
----@field source string
----@field occurred_at string
+---@class CommunityLinkQueueStreamOnlineEventInput: BlokeBotTwitchEventInput
 
 ---@class CommunityLinkQueueHandlers
 ---@field ["submit_link"] fun(input: BlokeBotCommandInput): BlokeBotValue

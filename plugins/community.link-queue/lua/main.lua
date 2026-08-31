@@ -54,7 +54,7 @@ local handlers = {
   end,
 
   automation_source = function(input)
-    return input or {}
+    return { url = "https://example.invalid/harness-submission" }
   end,
 }
 
