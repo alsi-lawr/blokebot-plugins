@@ -57,6 +57,15 @@ input = { link_id = 1, decision = "approved" }
 expectedHostCalls = ["context.current", "storage.execute", "storage.execute", "storage.execute"]
 
 [[scenarios]]
+name = "immediate-publish-action"
+workerMode = "admitted"
+invocationKind = "hostAction"
+module = "queue"
+operation = "publish_now"
+expectation = "returned"
+expectedHostCalls = ["context.current", "storage.execute", "storage.execute", "storage.query"]
+
+[[scenarios]]
 name = "recurring-schedule-action"
 workerMode = "admitted"
 invocationKind = "hostAction"

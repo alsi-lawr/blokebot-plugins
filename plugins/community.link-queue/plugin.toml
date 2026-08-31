@@ -130,14 +130,20 @@ type = "blokeBot"
 twitchReady = false
 
 [[features.dispatch.actions]]
+kind = "page"
 id = "review-link"
 module = "queue"
 operation = "review_link"
+inputs = [
+  { id = "link_id", name = "Link ID", valueKind = "number", required = true },
+  { id = "decision", name = "Decision", valueKind = "string", required = true },
+]
 
 [features.dispatch.actions.requirements]
 twitchReady = false
 
 [[features.dispatch.actions]]
+kind = "http"
 id = "probe-enrichment"
 module = "queue"
 operation = "http_probe"
@@ -180,6 +186,7 @@ operation = "publish_next"
 twitchReady = true
 
 [[features.dispatch.actions]]
+kind = "http"
 id = "configure-schedule"
 module = "queue"
 operation = "configure_schedule"
@@ -188,9 +195,10 @@ operation = "configure_schedule"
 twitchReady = true
 
 [[features.dispatch.actions]]
+kind = "http"
 id = "publish-now"
 module = "queue"
-operation = "publish_next"
+operation = "publish_now"
 
 [features.dispatch.actions.requirements]
 twitchReady = true

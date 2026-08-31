@@ -177,6 +177,10 @@ queue = {
     return { published = true, url = url }
   end,
 
+  publish_now = function()
+    return queue.publish_next()
+  end,
+
   configure_schedule = function(input)
     local host = host_id()
     local feature_settings = blokebot.settings.feature()

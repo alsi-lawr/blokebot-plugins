@@ -32,6 +32,9 @@ local module_2 = {
   ["publish_next"] = function(input)
     return input
   end,
+  ["publish_now"] = function(input)
+    return input
+  end,
   ["review_link"] = function(input)
     return input
   end,
